@@ -38,11 +38,15 @@ global with sharing class HolidayGreetingGenerator {
 
     private static ImageResponse callExternalImageService(String name, String message, String templateId, String fromName) {
         ImageResponse ImageResponse = new ImageResponse();
-        
+        // Set up the HTTP request
         Http http = new Http();
+        // Create HTTP request
         HttpRequest request = new HttpRequest();
         //TODO FOR THE CHALLENGE : Make a callout to the external service using the Named Credential.
-        
+        request.setEndpoint('callout:Holiday_Greeting_Service'+'/api/greeting/generate');
+        request.setMethod('POST');
+        request.setHeader('Content-Type', 'application/json');
+        request.setTimeout(120000); // 120 seconds timeout
         // Construct JSON body matching the HTTP callout structure
         Map<String, String> bodyMap = new Map<String, String>{
             'templateId' => templateId,
@@ -50,9 +54,11 @@ global with sharing class HolidayGreetingGenerator {
             'to' => name,
             'from' => fromName
         };
+        request.setBody(JSON.serialize(bodyMap));
         //TODO FOR THE CHALLENGE : Add the serialized version of the above variable to the request body.
 
         HttpResponse response = http.send(request);
+        
         
         if (response.getStatusCode() == 200) {
             // Parse the JSON response
