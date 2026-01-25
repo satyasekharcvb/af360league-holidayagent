@@ -1,3 +1,10 @@
+/**
+ * @description       : 
+ * @author            : DEBAJYOTI GHOSH
+ * @group             : 
+ * @last modified on  : 12-25-2025
+ * @last modified by  : DEBAJYOTI GHOSH
+**/
 global with sharing class HolidayGreetingGenerator {
     @InvocableMethod(label='Generate Holiday Greeting Image' description='Calls external service to create an Image and returns the URL')
     global static List<ImageResponse> generateImage(List<ImageRequest> requests) {
@@ -41,7 +48,13 @@ global with sharing class HolidayGreetingGenerator {
         
         Http http = new Http();
         HttpRequest request = new HttpRequest();
-        //TODO FOR THE CHALLENGE : Make a callout to the external service using the Named Credential.
+        
+        // TODO FOR THE CHALLENGE : Make a callout to the external service using the Named Credential.
+        // Using Named Credential for the endpoint
+        request.setEndpoint('callout:Holiday_Greeting_Service/api/greeting/generate');
+        request.setMethod('POST');
+        request.setTimeout(120000); // 120 seconds in milliseconds
+        request.setHeader('Content-Type', 'application/json');
         
         // Construct JSON body matching the HTTP callout structure
         Map<String, String> bodyMap = new Map<String, String>{
@@ -50,7 +63,9 @@ global with sharing class HolidayGreetingGenerator {
             'to' => name,
             'from' => fromName
         };
-        //TODO FOR THE CHALLENGE : Add the serialized version of the above variable to the request body.
+        
+        // TODO FOR THE CHALLENGE : Add the serialized version of the above variable to the request body.
+        request.setBody(JSON.serialize(bodyMap));
 
         HttpResponse response = http.send(request);
         
@@ -86,4 +101,7 @@ global with sharing class HolidayGreetingGenerator {
         
         return ImageResponse;
     }
+    
+    // Custom exception class for Image generation errors
+    public class ImageGenerationException extends Exception {}
 }
